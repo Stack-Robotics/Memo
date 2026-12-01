@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stack Robotics Memo</title>
+  <meta name="description" content="We are building a long, expandable, fabric-based soft robot that reaches metres deep into confined spaces, steers and stiffens on command, and does both inspection and maintenance, removing human entry entirely.">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#f4ecdb">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Stack Robotics">
+  <meta property="og:title" content="Stack Robotics Memo">
+  <meta property="og:description" content="We are building a long, expandable, fabric-based soft robot that reaches metres deep into confined spaces, steers and stiffens on command, and does both inspection and maintenance, removing human entry entirely.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239c2a1c'/%3E%3Cg fill='%23f4ecdb'%3E%3Crect x='8' y='7' width='16' height='4' rx='2'/%3E%3Crect x='8' y='14' width='16' height='4' rx='2'/%3E%3Crect x='8' y='21' width='16' height='4' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&amp;display=swap">
+  <!-- Only the digit 1: in Special Elite it is drawn like a lowercase l -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&amp;text=1&amp;display=swap">
+  <style>
+    :root {
+      color-scheme: only light;
+      --paper: #f4ecdb;
+      --ink: #241e18;
+      --muted: #64584a;
+      --rule: #a99b84;
+      --accent: #97281b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 1.125rem/1.65 "IBM Plex Mono", "Special Elite", "American Typewriter", "Courier New", monospace;
+      font-synthesis: none;
+      overflow-wrap: break-word;
+    }
+
+    .wrap { width: 100%; max-width: 808px; margin: 0 auto; padding: 0 1.5rem; }
+
+    h1, h2, h3, strong, th { font-weight: 400; }
+
+    /* Emphasis the way a typist does it: underscored */
+    strong, em {
+      font-style: normal;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+
+    /* Title, centred like a manuscript cover page */
+    .wordmark { margin: 0; padding-top: 2.25rem; color: var(--muted); font-size: 1rem; text-align: center; }
+
+    h1 {
+      margin: 6rem 0 0;
+      font-size: clamp(2.25rem, 7.5vw, 3.75rem);
+      line-height: 1.1;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .lead {
+      max-width: 34em;
+      margin: 2rem auto 0;
+      font-size: clamp(1.125rem, 2.8vw, 1.3125rem);
+      line-height: 1.6;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    /* Sections are parted by a typed break, not a rule */
+    section::before, footer::before {
+      content: "*  *  *";
+      content: "*  *  *" / "";
+      display: block;
+      margin: 4rem 0 3rem;
+      font-size: 1.25rem;
+      line-height: 1;
+      text-align: center;
+      white-space: pre;
+    }
+
+    h2 { margin: 0 0 1.75rem; color: var(--accent); font-size: 1.875rem; line-height: 1.25; text-align: center; text-wrap: balance; }
+    h3 { margin: 3rem 0 1.25rem; font-size: 1.3125rem; line-height: 1.35; text-align: center; text-wrap: balance; }
+
+    p { margin: 0; text-wrap: pretty; }
+    p + p { text-indent: 2.5em; }
+    p + .list, p + table { margin-top: 1.5rem; }
+    table + p, .list + p { margin-top: 1.5rem; text-indent: 0; }
+    .nowrap { white-space: nowrap; }
+
+    a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+    a:hover { text-decoration-thickness: 2px; }
+    .profile { display: inline-block; padding: 0.25rem 0; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Typed lists */
+    dl, dd { margin: 0; }
+
+    .list { line-height: 1.55; }
+
+    .list > div {
+      display: grid;
+      grid-template-columns: 13rem minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+
+    .list > div + div { margin-top: 1.25rem; }
+    .list dt { grid-row: span 2; color: var(--accent); }
+    .list dd { grid-column: 2; }
+    .list dd + dd { margin-top: 0.375rem; }
+    .big { display: block; }
+
+    .leaders dt { display: flex; align-items: baseline; gap: 0.5rem; white-space: nowrap; }
+    .leaders dt::after { content: ""; flex: 1; border-bottom: 2px dotted var(--rule); }
+
+
+    /* Tables, ruled with a row of typed dashes */
+    table {
+      width: 100%;
+      margin: 0;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    th, td {
+      padding: 0.75rem 1.25rem 0.75rem 0;
+      border-bottom: 1px dashed var(--rule);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th:last-child, td:last-child { padding-right: 0; }
+    thead th, thead td { padding-top: 0; border-bottom: 1px dashed var(--ink); }
+    thead th { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    tbody th { color: var(--accent); }
+    .us td { color: var(--accent); }
+
+    .compare thead > tr > :first-child { width: 21%; }
+    .pair thead > tr > :first-child { width: 40%; }
+    .five th, .five td { padding-right: 1rem; }
+    .five thead > tr > :first-child { width: 24%; }
+    .five thead > tr > :nth-child(2) { width: 27%; }
+    .five thead > tr > :nth-child(4) { width: 14%; }
+
+    footer { padding-bottom: 5rem !important; text-align: center; }
+    footer .lead { margin-top: 0; }
+    footer p + p { margin-top: 1.5rem; text-indent: 0; }
+
+    /* Phones: each row keeps its two columns side by side, with the row name
+       on the line above and the column headings fixed while the table scrolls. */
+    @media (max-width: 700px) {
+      body { font-size: 1.0625rem; line-height: 1.6; }
+      .wrap { padding: 0 1.25rem; }
+      .wordmark { padding-top: 1.5rem; }
+      h1 { margin-top: 3rem; }
+      .lead { margin-top: 1.5rem; }
+      section::before, footer::before { margin: 3rem 0 2.25rem; }
+      h2 { margin-bottom: 1.375rem; font-size: 1.5625rem; }
+      h3 { margin: 2.5rem 0 1rem; }
+      p + p { text-indent: 1.75em; }
+
+      .list > div { grid-template-columns: minmax(0, 1fr); }
+      .list dt { grid-row: auto; }
+      .list dd { grid-column: 1; }
+
+      table, thead, tbody { display: block; }
+      table { line-height: 1.4; }
+
+      tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 1rem;
+      }
+
+      .pair tr { grid-template-columns: minmax(0, 1fr); }
+
+      th, td, .five th, .five td { border: 0; padding: 0; }
+      tr > :first-child { grid-column: 1 / -1; }
+
+      thead {
+        position: sticky;
+        z-index: 2;
+        top: 0;
+        background: var(--paper);
+        border-bottom: 1px dashed var(--ink);
+      }
+
+      thead tr { padding: 0.625rem 0 0.375rem; }
+      thead th, thead td { border: 0; }
+      thead tr > * { width: auto !important; }
+      thead th:first-child { color: var(--accent); }
+
+      tbody tr { padding: 0.875rem 0; border-bottom: 1px dashed var(--rule); }
+      tbody tr:last-child { border-bottom: 0; }
+      tbody th { margin-bottom: 0.25rem; }
+
+      /* Five columns become a two-by-two under each name, so every cell is labelled */
+      .five thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .five tr { row-gap: 0.5rem; }
+      .five tbody th { margin-bottom: 0; }
+
+      .five td::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <p class="wordmark">Stack Robotics</p>
+  </header>
+
+  <main class="wrap">
+    <h1>Stack Robotics Memo</h1>
+    <p class="lead">A soft robot that grows meters into spaces that are difficult or dangerous for humans to enter, steers around bends, and performs inspection and maintenance, <em>eliminating human entry.</em></p>
+
+    <section aria-labelledby="problem">
+      <h2 id="problem">The Problem</h2>
+      <p>Inspecting or repairing the inside of confined spaces such as refinery vessels, drums or boilers still means sending a person in. The unit is shut down for the entire operation, scaffolded, cleaned by hand and then inspected by hand before any welding or maintenance can begin.</p>
+      <p>Every day spent on that cleaning and inspection extends the shutdown, and <strong>every shutdown day is lost production</strong>. Existing robots cover only part of the problem: drones and borescopes provide mostly visual inspection, and none of those can perform maintenance, so human entry remains the default.</p>
+      <p>Workers are exposed to toxic gases, low oxygen levels and sludge. In India, confined-space entry has led to repeated fatalities, including the 2023 edible-oil tank incident in Kakinada, Andhra Pradesh, in which seven workers died.</p>
+    </section>
+
+    <section aria-labelledby="solution">
+      <h2 id="solution">Our Solution</h2>
+      <p>We are building a long, expandable, fabric-based soft robot that reaches metres deep into confined spaces, steers and stiffens on command, and does both inspection and maintenance, <strong>removing human entry entirely</strong>.</p>
+      <p>Because we can precisely control its direction, length and stiffness, the same platform can grow through a 3&nbsp;m drum neck, bend between furnace tubes, then stiffen to press a UT probe against a wall or hold a cleaning nozzle or a welding torch steady. Its pneumatic body also simplifies ignition safety, since only the tip payload carries electronics.</p>
+    </section>
+
+    <section aria-labelledby="why">
+      <h2 id="why">Why now</h2>
+      <dl class="list">
+        <div><dt>Safety</dt><dd><strong>498 sanitation workers</strong> died cleaning sewers and septic tanks in India, Jan 2019 – Jun 2026 (Lok Sabha).</dd></div>
+        <div><dt>Capital</dt><dd>Armatrix raised a <strong>$2.1M pre-seed</strong> (Feb 2026) and a <strong>$7.1M seed</strong> (Nov 2026) for snake-arm inspection robots.</dd></div>
+        <div><dt>Technology</dt><dd>Vine robots from ETH Zurich and Stanford now work in pipes and nuclear inspection.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="heard">
+      <h2 id="heard">What we heard at HPCL and BPCL</h2>
+      <p>We visited the HPCL and BPCL refineries in Mumbai and spoke with <strong>20+ inspection and maintenance officers</strong>, including panel discussions with both teams. The same pain points came up repeatedly:</p>
+      <table role="table" aria-labelledby="heard">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Pain point</th>
+            <th role="columnheader" scope="col">What we heard</th>
+            <th role="columnheader" scope="col">How our robot helps</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th role="rowheader" scope="row">Manual non-destructive testing (NDT) inside drums and vessels</th>
+            <td role="cell">Wall-thickness and defect checks are done by people inside the asset; slow, error-prone, a major cause of long shutdowns</td>
+            <td role="cell">Full-surface video plus ultrasonic thickness (UT) readings with the tip pressed against the wall, no one inside</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Assets that can't be entered</th>
+            <td role="cell">Small tubes, live units, and drums reached through necks up to 3&nbsp;m long with fittings in the way</td>
+            <td role="cell">Long reach through bends, with the body following the tip</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Furnace tubes</th>
+            <td role="cell">Reached from outside through narrow gaps; studded surfaces and coke build-up; borescopes can't bend</td>
+            <td role="cell">Steer between tubes and hold position on uneven surfaces</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Tools that only look</th>
+            <td role="cell">Drones can't hold steady for UT and raise dust; video alone has limited value</td>
+            <td role="cell">A stiffened body that applies tip force for contact NDT</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Retrieval risk</th>
+            <td role="cell">Tethered crawlers have become stuck at tank bottoms</td>
+            <td role="cell">A soft body designed to be retracted from any position</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Thin condition data</th>
+            <td role="cell">NDT covers only a few points, leading to unplanned shutdowns</td>
+            <td role="cell">Full-surface coverage and a digital twin that tracks defects across inspections</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>The interviews confirmed that even though there are still scattered solutions for inspection, human entry is still required to perform maintenance operations like cleaning, welding, cutting, etc., and that this leads to production downtime. These industries want a solution that <strong>eliminates human entry entirely</strong>. Both refineries offered to host field trials.</p>
+    </section>
+
+    <section aria-labelledby="industries">
+      <h2 id="industries">Target Industries</h2>
+      <table role="table" aria-labelledby="industries" class="pair">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Industry/use case</th>
+            <th role="columnheader" scope="col">Rationale</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th role="rowheader" scope="row">Refineries and petrochemicals</th>
+            <td role="cell">Frequent mandatory inspection of confined equipment; hazardous atmospheres; high cost of shutdowns</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Aerospace MRO</th>
+            <td role="cell">Inspection and repair in tight, hard-to-reach spaces such as fuel tanks</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Shipbuilding</th>
+            <td role="cell">Tanks and hull compartments are confined spaces that people enter to inspect, clean and weld</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Nuclear</th>
+            <td role="cell">Radiation exposure makes human entry hazardous</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Sewage cleaning in hard-to-reach pipes</th>
+            <td role="cell">Largely manual today, with workers exposed to toxic gases; requires reach through bends and force at the tool</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Food processing: tanks, silos, dryers, ducts</th>
+            <td role="cell">Similar confined-space hazards; the soft body suits hygiene-sensitive equipment</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Paint-shop exhaust ducts and ovens</th>
+            <td role="cell">Residue build-up creates fire risk; cleaning requires confined-space entry</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Automotive body-cavity inspection</th>
+            <td role="cell">Currently performed with short borescopes or by sectioning parts</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Grain silos and storage</th>
+            <td role="cell">Spoilage and entrapment risk; paid robot-as-a-service models already exist</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Power plants: boilers, condensers</th>
+            <td role="cell">Regular inspection of hard-to-reach internal surfaces</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="model">
+      <h2 id="model">How we make money</h2>
+      <dl class="list">
+        <div><dt>Two ways to get it</dt><dd><strong>Robot-as-a-Service</strong> — leased monthly</dd><dd><strong>Direct purchase</strong> — one-time</dd></div>
+        <div><dt>Inspections and software</dt><dd><strong>Inspection-as-a-Service</strong> - we run the job for plants without an in-house team</dd><dd><strong>Software subscription</strong> - reports and asset history</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="competition">
+      <h2 id="competition">Competition</h2>
+      <table role="table" aria-labelledby="competition" class="five">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Player</th>
+            <th role="columnheader" scope="col">Approach</th>
+            <th role="columnheader" scope="col">Reach</th>
+            <th role="columnheader" scope="col">Tip force</th>
+            <th role="columnheader" scope="col">Stage</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th role="rowheader" scope="row">Borescopes (Evident, Waygate)</th>
+            <td role="cell" data-label="Approach">Push-rod probe, bending tip</td>
+            <td role="cell" data-label="Reach">Long, stalls at bends</td>
+            <td role="cell" data-label="Tip force">None</td>
+            <td role="cell" data-label="Stage">Mature</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">RoBoa (ETH Zurich)</th>
+            <td role="cell" data-label="Approach">Soft growing vine robot</td>
+            <td role="cell" data-label="Reach">Long</td>
+            <td role="cell" data-label="Tip force">Low</td>
+            <td role="cell" data-label="Stage">Research</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">XiniX AI (Belgium)</th>
+            <td role="cell" data-label="Approach">Vine-growth soft robot + AI</td>
+            <td role="cell" data-label="Reach">Long</td>
+            <td role="cell" data-label="Tip force">Low</td>
+            <td role="cell" data-label="Stage">Early startup</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Armatrix (India)</th>
+            <td role="cell" data-label="Approach">Rigid snake arm, 22+ DOF</td>
+            <td role="cell" data-label="Reach"><span class="nowrap">3–5&nbsp;m</span></td>
+            <td role="cell" data-label="Tip force">Yes</td>
+            <td role="cell" data-label="Stage">Seed, ~$9.2M raised</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Crawlers / human entry</th>
+            <td role="cell" data-label="Approach">Wheeled robot or permitted entry</td>
+            <td role="cell" data-label="Reach">Needs floor and opening</td>
+            <td role="cell" data-label="Tip force">Varies</td>
+            <td role="cell" data-label="Stage">Default today</td>
+          </tr>
+          <tr role="row" class="us">
+            <th role="rowheader" scope="row">Stack Robotics</th>
+            <td role="cell" data-label="Approach">Soft expandable robot, steer + stiffen</td>
+            <td role="cell" data-label="Reach">Many metres</td>
+            <td role="cell" data-label="Tip force">Yes</td>
+            <td role="cell" data-label="Stage">PoC</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3 id="advantages">Our advantages over Armatrix</h3>
+      <p>Armatrix builds a rigid snake-like arm, <span class="nowrap">3–5&nbsp;m</span> long with 22+ degrees of freedom, driven by motors housed outside the arm. Our soft, air-driven design differs in five ways that matter on a refinery site:</p>
+      <table role="table" aria-labelledby="advantages" class="compare">
+        <thead role="rowgroup">
+          <tr role="row">
+            <td role="cell"></td>
+            <th role="columnheader" scope="col">Stack Robotics (soft, air-driven)</th>
+            <th role="columnheader" scope="col">Armatrix (rigid, cable-driven)</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th role="rowheader" scope="row">Build</th>
+            <td role="cell">Fabric body made in-house by automated CNC heat-sealing: fast</td>
+            <td role="cell">Machined rigid links and cable routing, assembled by hand: slow</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">If a part fails</th>
+            <td role="cell">Each segment has its own air supply; the robot can still be pulled back</td>
+            <td role="cell">A broken cable kills steering beyond it; the arm can get stuck</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Reach</th>
+            <td role="cell">Grows from the tip with no fixed length; braces on walls to cut load</td>
+            <td role="cell">Pushed in from the base; length fixed at <span class="nowrap">3–5&nbsp;m</span></td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">On contact</th>
+            <td role="cell">Soft body bends, no damage to the asset; torn parts are cheap to replace</td>
+            <td role="cell">Rigid links can damage the asset or the arm; repairs are costly</td>
+          </tr>
+          <tr role="row">
+            <th role="rowheader" scope="row">Scale</th>
+            <td role="cell">Low unit cost: several robots in one shutdown</td>
+            <td role="cell">High unit cost: one arm per job</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="status">
+      <h2 id="status">Where we stand now</h2>
+      <p>We plan further visits to the HPCL and BPCL refineries in Chembur, Mumbai.</p>
+      <p>On the product side, we have built <strong>two proofs of concept (PoCs)</strong>: a soft robotic link that becomes highly stiff when pressurized, and a joint with active steering and stiffness control.</p>
+      <p>We will integrate both into a 1&nbsp;m prototype within the next 4 months.</p>
+      <h3>3 grants secured</h3>
+      <p>Emergent Ventures, IIT Bombay IDEAS pre-incubation, and Groww INV.ENT proof-of-concept funding with IIT Bombay.</p>
+      <h3>Roadmap</h3>
+      <dl class="list leaders">
+        <div><dt>Today</dt><dd><strong class="big">Proof of concept</strong> Two soft-robot PoCs: growth with tip force, and active steering and stiffness.</dd></div>
+        <div><dt>6 months</dt><dd><strong class="big">Field prototype</strong> A 1&nbsp;m arm and trials in mock ducts and vessels.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="about">
+      <h2 id="about">About Stack Robotics</h2>
+      <p>We are based at the WIRED Lab, IIT Bombay.</p>
+      <h3>Team</h3>
+      <dl class="list">
+        <div><dt>Ayush Mohapatra</dt><dd>Pre-final year, Mechanical Engineering, IIT Bombay</dd><dd><a class="profile" href="https://www.linkedin.com/in/ayush-mohapatra-18323128a/" target="_blank" rel="noopener" aria-label="LinkedIn profile of Ayush Mohapatra (opens in a new tab)">LinkedIn <span aria-hidden="true">&#8599;&#xFE0E;</span></a></dd></div>
+        <div><dt>Sailesh Kumar Sahoo</dt><dd>Pre-final year, Electrical Engineering, IIT Bombay</dd><dd><a class="profile" href="https://www.linkedin.com/in/sailesh-kumar-sahoo-588922240/" target="_blank" rel="noopener" aria-label="LinkedIn profile of Sailesh Kumar Sahoo (opens in a new tab)">LinkedIn <span aria-hidden="true">&#8599;&#xFE0E;</span></a></dd></div>
+        <div><dt>Shyam Narayan Nayak</dt><dd>Pre-final year, Computer Science and Engineering</dd><dd><a class="profile" href="https://www.linkedin.com/in/shyamnnayak/" target="_blank" rel="noopener" aria-label="LinkedIn profile of Shyam Narayan Nayak (opens in a new tab)">LinkedIn <span aria-hidden="true">&#8599;&#xFE0E;</span></a></dd></div>
+        <div><dt>Prof. Priyanshu Agarwal</dt><dd>Professor of Mechanical Engineering, IIT Bombay</dd><dd><a class="profile" href="https://scholar.google.com/citations?user=kKeFMZwAAAAJ&amp;hl=en" target="_blank" rel="noopener" aria-label="Google Scholar profile of Prof. Priyanshu Agarwal (opens in a new tab)">Google Scholar <span aria-hidden="true">&#8599;&#xFE0E;</span></a></dd></div>
+      </dl>
+    </section>
+
+  </main>
+
+  <footer class="wrap">
+    <p class="lead"><em>Go where people shouldn't.</em> We're building soft robots for the spaces no one should have to enter.</p>
+    <p>Contact us: <a href="mailto:stackroboticsind@gmail.com">stackroboticsind@gmail.com</a></p>
+  </footer>
+</body>
+</html>
